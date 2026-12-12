@@ -160,6 +160,11 @@ export class OfficeEngine {
     };
   }
 
+  /** Remove an agent (and its subagents) right away, e.g. when another source takes it over. */
+  remove(key: string): void {
+    this.removeAgent(key);
+  }
+
   getAgent(key: string): AgentSnapshot | undefined {
     return this.agents.get(key);
   }
@@ -403,6 +408,14 @@ export class OfficeEngine {
         ) {
           this.setState(main, 'available', 'subagent.idle', ts);
         }
+        break;
+
+      case 'meta':
+        logIt = false;
+        if (e.agentName && target !== main) target.name = e.agentName;
+        if (e.agentRole && target !== main) target.role = e.agentRole;
+        if (e.projectName) target.projectName = e.projectName;
+        if (target.state === 'unknown' && target.stateReason === 'created') this.setState(target, 'available', 'session.start', ts);
         break;
 
       case 'compact':
@@ -733,6 +746,8 @@ function shortProvider(p: string): string {
       return 'cc';
     case 'jenkins':
       return 'jk';
+    case 't3':
+      return 't3';
     case 'demo':
       return 'demo';
     default:
@@ -746,6 +761,8 @@ function defaultRole(p: string): string {
       return 'Claude Code';
     case 'jenkins':
       return 'Jenkins';
+    case 't3':
+      return 'T3 Code';
     case 'demo':
       return 'Demo agent';
     default:

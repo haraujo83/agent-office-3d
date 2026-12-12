@@ -13,8 +13,8 @@
 
 export const PROTOCOL_VERSION = 1;
 
-/** Providers. 'claude-code' and 'jenkins' are implemented; the rest are reserved for future adapters. */
-export type ProviderId = 'claude-code' | 'jenkins' | 'codex' | 'opencode' | 'gemini-cli' | 'openclaw' | 'demo';
+/** Providers. 'claude-code', 'jenkins' and 't3' are implemented; the rest are reserved for future adapters. */
+export type ProviderId = 'claude-code' | 'jenkins' | 't3' | 'codex' | 'opencode' | 'gemini-cli' | 'openclaw' | 'demo';
 
 /**
  * Visual/semantic state of an agent.
@@ -54,7 +54,9 @@ export type NormalizedEventKind =
   | 'subagent.stop'
   | 'compact'
   | 'task.created'
-  | 'task.completed';
+  | 'task.completed'
+  /** Name/role/project refresh only: no state change, not logged. */
+  | 'meta';
 
 /**
  * Provider-agnostic event. Adapters MUST only put privacy-safe data here:
