@@ -67,6 +67,9 @@ isometric office, so you can tell at a glance.
 - **T3 Code threads** — every unsettled T3 Code thread (Claude, OpenCode, Codex) is a character
   named after the thread title, merged with the Claude Code hooks of the same session. See
   [docs/t3-integration.md](docs/t3-integration.md).
+- **Docker containers** — every running container is a character grouped by compose project:
+  available when healthy, error when unhealthy or exited with an error. See
+  [docs/docker-integration.md](docs/docker-integration.md).
 - **Provider-agnostic core** — a small adapter interface; Codex, OpenCode, Gemini CLI and
   OpenClaw adapters are on the roadmap.
 

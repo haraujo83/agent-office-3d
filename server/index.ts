@@ -14,6 +14,7 @@ import { isLoopbackBindHost, normalizeAllowedHost } from './core/security.ts';
 import { SERVER_VERSION } from './version.ts';
 import { jenkinsOptionsFromEnv, type JenkinsSourceOptions } from './sources/jenkins.ts';
 import { t3OptionsFromEnv } from './sources/t3.ts';
+import { dockerOptionsFromEnv, type DockerSourceOptions } from './sources/docker.ts';
 
 interface CliOptions {
   port?: number;
@@ -50,6 +51,8 @@ Jenkins: set AGENT_OFFICE_JENKINS_URL (and _USER/_TOKEN) to show builds
 in the office. See docs/jenkins-integration.md.
 T3 Code: threads are read from ~/.t3/userdata/statev2.sqlite when it exists
 (AGENT_OFFICE_T3=off disables). See docs/t3-integration.md.
+Docker: running containers are shown (AGENT_OFFICE_DOCKER=off disables).
+See docs/docker-integration.md.
 `;
 
 class CliError extends Error {}
@@ -182,6 +185,14 @@ async function main(): Promise<void> {
     process.exit(2);
   }
 
+  let docker: DockerSourceOptions | undefined;
+  try {
+    docker = dockerOptionsFromEnv();
+  } catch (err) {
+    console.error(`Invalid Docker configuration: ${(err as Error).message}`);
+    process.exit(2);
+  }
+
   let running: RunningServer;
   try {
     running = await startServer({
@@ -196,6 +207,7 @@ async function main(): Promise<void> {
       devMode: opts.devMode,
       jenkins,
       t3: t3OptionsFromEnv(),
+      docker,
     });
   } catch (err) {
     const e = err as NodeJS.ErrnoException;

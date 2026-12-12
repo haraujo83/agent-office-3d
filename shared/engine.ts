@@ -748,6 +748,8 @@ function shortProvider(p: string): string {
       return 'jk';
     case 't3':
       return 't3';
+    case 'docker':
+      return 'dk';
     case 'demo':
       return 'demo';
     default:
@@ -763,6 +765,8 @@ function defaultRole(p: string): string {
       return 'Jenkins';
     case 't3':
       return 'T3 Code';
+    case 'docker':
+      return 'Docker';
     case 'demo':
       return 'Demo agent';
     default:
