@@ -41,6 +41,7 @@ import {
 } from './core/security.ts';
 import { createStaticHandler } from './core/static.ts';
 import { createWsHub, rejectUpgrade } from './core/ws-hub.ts';
+import { startJenkinsSource, type JenkinsSource, type JenkinsSourceOptions } from './sources/jenkins.ts';
 import { SERVER_NAME, SERVER_VERSION } from './version.ts';
 
 export const MAX_BODY_BYTES = 64 * 1024;
@@ -74,6 +75,10 @@ export interface StartServerOptions {
   rateLimit?: { limit: number; windowMs: number };
   /** Engine tick interval in ms. Default 1000. */
   tickMs?: number;
+  /** Poll a Jenkins controller and show its builds (see docs/jenkins-integration.md). */
+  jenkins?: JenkinsSourceOptions;
+  /** fetch used by the Jenkins source (tests). */
+  jenkinsFetch?: typeof fetch;
   logger?: Logger;
 }
 
@@ -369,11 +374,27 @@ export async function startServer(opts: StartServerOptions): Promise<RunningServ
   }, opts.tickMs ?? 1000);
   ticker.unref();
 
+  let jenkins: JenkinsSource | undefined;
+  if (opts.jenkins) {
+    const adapter = resolveAdapter('jenkins');
+    if (adapter) {
+      jenkins = startJenkinsSource(
+        opts.jenkins,
+        (envelope) => {
+          for (const ev of adapter.normalize(envelope, Date.now())) engine.ingest(ev);
+        },
+        logger,
+        opts.jenkinsFetch,
+      );
+    }
+  }
+
   let closing: Promise<void> | null = null;
   const close = (): Promise<void> => {
     if (closing) return closing;
     closing = new Promise<void>((resolve) => {
       clearInterval(ticker);
+      jenkins?.stop();
       hub.close();
       server.close(() => resolve());
       server.closeAllConnections();

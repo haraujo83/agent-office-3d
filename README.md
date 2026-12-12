@@ -61,6 +61,9 @@ isometric office, so you can tell at a glance.
 - **Demo mode** — a fully client-side simulator, always labeled
   **“DEMO MODE — SIMULATED DATA”**. The hosted site runs demo mode only.
 - **English and Português (BR)** across the whole interface.
+- **Jenkins builds** — set `AGENT_OFFICE_JENKINS_URL` and every running build shows up as a
+  subagent of a "Jenkins" character, named after its job. See
+  [docs/jenkins-integration.md](docs/jenkins-integration.md).
 - **Provider-agnostic core** — a small adapter interface; Codex, OpenCode, Gemini CLI and
   OpenClaw adapters are on the roadmap.
 

@@ -205,6 +205,11 @@ export const appMessages: Messages = {
     'sessionReason.logout': 'logout',
     'sessionReason.prompt_input_exit': 'user exited',
     'sessionReason.other': 'other',
+    'sessionReason.offline': 'offline',
+    'sessionReason.success': 'build succeeded',
+    'sessionReason.unstable': 'build unstable',
+    'sessionReason.not_built': 'not built',
+    'sessionReason.dismissed': 'dismissed',
 
     'errorKind.api_error': 'API error',
     'errorKind.rate_limit': 'rate limit',
@@ -216,6 +221,7 @@ export const appMessages: Messages = {
     'errorKind.billing_error': 'billing error',
     'errorKind.invalid_request': 'invalid request',
     'errorKind.server_error': 'server error',
+    'errorKind.build_failure': 'build failed',
     'errorKind.max_output_tokens': 'output limit reached',
     'errorKind.unknown': 'unknown error',
 
@@ -440,6 +446,11 @@ export const appMessages: Messages = {
     'sessionReason.logout': 'logout',
     'sessionReason.prompt_input_exit': 'usuário saiu',
     'sessionReason.other': 'outro',
+    'sessionReason.offline': 'offline',
+    'sessionReason.success': 'build ok',
+    'sessionReason.unstable': 'build instável',
+    'sessionReason.not_built': 'não construído',
+    'sessionReason.dismissed': 'dispensado',
 
     'errorKind.api_error': 'erro de API',
     'errorKind.rate_limit': 'limite de requisições',
@@ -451,6 +462,7 @@ export const appMessages: Messages = {
     'errorKind.billing_error': 'erro de cobrança',
     'errorKind.invalid_request': 'requisição inválida',
     'errorKind.server_error': 'erro no servidor',
+    'errorKind.build_failure': 'build falhou',
     'errorKind.max_output_tokens': 'limite de saída atingido',
     'errorKind.unknown': 'erro desconhecido',
 

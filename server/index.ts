@@ -12,6 +12,7 @@ import { portBusyMessage, probeAgentOffice } from '../scripts/lib/preflight.mjs'
 import { defaultStaticDir, startServer, type RunningServer } from './app.ts';
 import { isLoopbackBindHost, normalizeAllowedHost } from './core/security.ts';
 import { SERVER_VERSION } from './version.ts';
+import { jenkinsOptionsFromEnv, type JenkinsSourceOptions } from './sources/jenkins.ts';
 
 interface CliOptions {
   port?: number;
@@ -43,6 +44,9 @@ Options:
   --quiet           Only log errors
   -h, --help        Show this help
   -v, --version     Show the version
+
+Jenkins: set AGENT_OFFICE_JENKINS_URL (and _USER/_TOKEN) to show builds
+in the office. See docs/jenkins-integration.md.
 `;
 
 class CliError extends Error {}
@@ -167,6 +171,14 @@ async function main(): Promise<void> {
   const staticDir = opts.staticDir ? path.resolve(opts.staticDir) : defaultStaticDir();
   const uiBuilt = fs.existsSync(path.join(staticDir, 'index.html'));
 
+  let jenkins: JenkinsSourceOptions | undefined;
+  try {
+    jenkins = jenkinsOptionsFromEnv();
+  } catch (err) {
+    console.error(`Invalid Jenkins configuration: ${(err as Error).message}`);
+    process.exit(2);
+  }
+
   let running: RunningServer;
   try {
     running = await startServer({
@@ -179,6 +191,7 @@ async function main(): Promise<void> {
       allowRemote: opts.allowRemote,
       allowedHosts: opts.allowedHosts,
       devMode: opts.devMode,
+      jenkins,
     });
   } catch (err) {
     const e = err as NodeJS.ErrnoException;

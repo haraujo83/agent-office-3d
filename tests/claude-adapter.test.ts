@@ -245,7 +245,7 @@ describe('registry', () => {
   it('exposes claude-code and stubs', () => {
     resetAdapters();
     expect(getAdapter('claude-code')).toBe(claudeCodeAdapter);
-    expect(listProviders()).toEqual(['claude-code']);
+    expect(listProviders()).toEqual(['claude-code', 'jenkins']);
     const ids = listAdapters().map((a) => a.id);
     expect(ids).toEqual(expect.arrayContaining(['claude-code', 'codex', 'opencode', 'gemini-cli', 'openclaw']));
     expect(getAdapter('codex')).toBeUndefined();
