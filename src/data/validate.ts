@@ -17,7 +17,7 @@ import {
 type Obj = Record<string, unknown>;
 
 const LEVELS: readonly ActivityLevel[] = ['info', 'success', 'warning', 'error'];
-const PROVIDERS: readonly ProviderId[] = ['claude-code', 'jenkins', 't3', 'codex', 'opencode', 'gemini-cli', 'openclaw', 'demo'];
+const PROVIDERS: readonly ProviderId[] = ['claude-code', 'jenkins', 't3', 'docker', 'codex', 'opencode', 'gemini-cli', 'openclaw', 'demo'];
 const HEX_COLOR = /^#[0-9a-fA-F]{6}$/;
 
 function isObj(v: unknown): v is Obj {

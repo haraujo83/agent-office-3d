@@ -43,6 +43,7 @@ import { createStaticHandler } from './core/static.ts';
 import { createWsHub, rejectUpgrade } from './core/ws-hub.ts';
 import { startJenkinsSource, type JenkinsSource, type JenkinsSourceOptions } from './sources/jenkins.ts';
 import { startT3Source, type T3Source, type T3SourceOptions, type T3Thread } from './sources/t3.ts';
+import { startDockerSource, type DockerContainer, type DockerSource, type DockerSourceOptions } from './sources/docker.ts';
 import { SERVER_NAME, SERVER_VERSION } from './version.ts';
 
 export const MAX_BODY_BYTES = 64 * 1024;
@@ -84,6 +85,10 @@ export interface StartServerOptions {
   t3?: T3SourceOptions;
   /** Thread reader used by the T3 source instead of the database (tests). */
   t3Read?: () => Promise<T3Thread[]>;
+  /** Show the running Docker containers (docs/docker-integration.md). */
+  docker?: DockerSourceOptions;
+  /** Container reader used by the Docker source instead of the Engine API (tests). */
+  dockerRead?: () => Promise<DockerContainer[]>;
   logger?: Logger;
 }
 
@@ -429,6 +434,21 @@ export async function startServer(opts: StartServerOptions): Promise<RunningServ
     }
   }
 
+  let docker: DockerSource | undefined;
+  if (opts.docker) {
+    const adapter = resolveAdapter('docker');
+    if (adapter) {
+      docker = startDockerSource(
+        opts.docker,
+        (envelope) => {
+          for (const ev of adapter.normalize(envelope, Date.now())) engine.ingest(ev);
+        },
+        logger,
+        opts.dockerRead,
+      );
+    }
+  }
+
   let closing: Promise<void> | null = null;
   const close = (): Promise<void> => {
     if (closing) return closing;
@@ -436,6 +456,7 @@ export async function startServer(opts: StartServerOptions): Promise<RunningServ
       clearInterval(ticker);
       jenkins?.stop();
       t3?.stop();
+      docker?.stop();
       hub.close();
       server.close(() => resolve());
       server.closeAllConnections();

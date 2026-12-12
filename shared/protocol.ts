@@ -13,8 +13,8 @@
 
 export const PROTOCOL_VERSION = 1;
 
-/** Providers. 'claude-code', 'jenkins' and 't3' are implemented; the rest are reserved for future adapters. */
-export type ProviderId = 'claude-code' | 'jenkins' | 't3' | 'codex' | 'opencode' | 'gemini-cli' | 'openclaw' | 'demo';
+/** Providers. 'claude-code', 'jenkins', 't3' and 'docker' are implemented; the rest are reserved for future adapters. */
+export type ProviderId = 'claude-code' | 'jenkins' | 't3' | 'docker' | 'codex' | 'opencode' | 'gemini-cli' | 'openclaw' | 'demo';
 
 /**
  * Visual/semantic state of an agent.

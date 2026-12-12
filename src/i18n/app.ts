@@ -210,6 +210,8 @@ export const appMessages: Messages = {
     'sessionReason.unstable': 'build unstable',
     'sessionReason.not_built': 'not built',
     'sessionReason.dismissed': 'dismissed',
+    'sessionReason.stopped': 'stopped',
+    'sessionReason.settled': 'settled',
 
     'errorKind.api_error': 'API error',
     'errorKind.rate_limit': 'rate limit',
@@ -222,6 +224,8 @@ export const appMessages: Messages = {
     'errorKind.invalid_request': 'invalid request',
     'errorKind.server_error': 'server error',
     'errorKind.build_failure': 'build failed',
+    'errorKind.unhealthy': 'unhealthy',
+    'errorKind.run_failed': 'run failed',
     'errorKind.max_output_tokens': 'output limit reached',
     'errorKind.unknown': 'unknown error',
 
@@ -451,6 +455,8 @@ export const appMessages: Messages = {
     'sessionReason.unstable': 'build instável',
     'sessionReason.not_built': 'não construído',
     'sessionReason.dismissed': 'dispensado',
+    'sessionReason.stopped': 'parado',
+    'sessionReason.settled': 'encerrada',
 
     'errorKind.api_error': 'erro de API',
     'errorKind.rate_limit': 'limite de requisições',
@@ -463,6 +469,8 @@ export const appMessages: Messages = {
     'errorKind.invalid_request': 'requisição inválida',
     'errorKind.server_error': 'erro no servidor',
     'errorKind.build_failure': 'build falhou',
+    'errorKind.unhealthy': 'sem saúde',
+    'errorKind.run_failed': 'execução falhou',
     'errorKind.max_output_tokens': 'limite de saída atingido',
     'errorKind.unknown': 'erro desconhecido',
 
