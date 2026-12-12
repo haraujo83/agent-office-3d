@@ -385,6 +385,7 @@ export class OfficeEngine {
 
       case 'subagent.start':
         if (canChangeState) this.setState(target, 'working', 'subagent.start', ts);
+        if (e.detail && target !== main) target.currentTask = e.detail;
         break;
 
       case 'subagent.stop':
@@ -730,6 +731,8 @@ function shortProvider(p: string): string {
   switch (p) {
     case 'claude-code':
       return 'cc';
+    case 'jenkins':
+      return 'jk';
     case 'demo':
       return 'demo';
     default:
@@ -741,6 +744,8 @@ function defaultRole(p: string): string {
   switch (p) {
     case 'claude-code':
       return 'Claude Code';
+    case 'jenkins':
+      return 'Jenkins';
     case 'demo':
       return 'Demo agent';
     default:

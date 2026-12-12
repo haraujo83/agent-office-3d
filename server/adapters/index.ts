@@ -8,6 +8,7 @@
 import type { ProviderAdapter } from './types.ts';
 import type { ProviderId } from '../../shared/protocol.ts';
 import { claudeCodeAdapter } from './claude-code/index.ts';
+import { jenkinsAdapter } from './jenkins/index.ts';
 import { plannedAdapters } from './stubs.ts';
 
 const adapters = new Map<string, ProviderAdapter>();
@@ -24,6 +25,7 @@ export function unregisterAdapter(id: string): void {
 export function resetAdapters(): void {
   adapters.clear();
   registerAdapter(claudeCodeAdapter);
+  registerAdapter(jenkinsAdapter);
   for (const stub of plannedAdapters) registerAdapter(stub);
 }
 
@@ -43,5 +45,5 @@ export function listAdapters(): ProviderAdapter[] {
 
 resetAdapters();
 
-export { claudeCodeAdapter };
+export { claudeCodeAdapter, jenkinsAdapter };
 export type { ProviderAdapter };
