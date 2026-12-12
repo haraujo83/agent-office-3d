@@ -13,6 +13,7 @@ import { defaultStaticDir, startServer, type RunningServer } from './app.ts';
 import { isLoopbackBindHost, normalizeAllowedHost } from './core/security.ts';
 import { SERVER_VERSION } from './version.ts';
 import { jenkinsOptionsFromEnv, type JenkinsSourceOptions } from './sources/jenkins.ts';
+import { t3OptionsFromEnv } from './sources/t3.ts';
 
 interface CliOptions {
   port?: number;
@@ -47,6 +48,8 @@ Options:
 
 Jenkins: set AGENT_OFFICE_JENKINS_URL (and _USER/_TOKEN) to show builds
 in the office. See docs/jenkins-integration.md.
+T3 Code: threads are read from ~/.t3/userdata/statev2.sqlite when it exists
+(AGENT_OFFICE_T3=off disables). See docs/t3-integration.md.
 `;
 
 class CliError extends Error {}
@@ -192,6 +195,7 @@ async function main(): Promise<void> {
       allowedHosts: opts.allowedHosts,
       devMode: opts.devMode,
       jenkins,
+      t3: t3OptionsFromEnv(),
     });
   } catch (err) {
     const e = err as NodeJS.ErrnoException;

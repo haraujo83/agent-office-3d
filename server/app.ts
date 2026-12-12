@@ -42,6 +42,7 @@ import {
 import { createStaticHandler } from './core/static.ts';
 import { createWsHub, rejectUpgrade } from './core/ws-hub.ts';
 import { startJenkinsSource, type JenkinsSource, type JenkinsSourceOptions } from './sources/jenkins.ts';
+import { startT3Source, type T3Source, type T3SourceOptions, type T3Thread } from './sources/t3.ts';
 import { SERVER_NAME, SERVER_VERSION } from './version.ts';
 
 export const MAX_BODY_BYTES = 64 * 1024;
@@ -79,6 +80,10 @@ export interface StartServerOptions {
   jenkins?: JenkinsSourceOptions;
   /** fetch used by the Jenkins source (tests). */
   jenkinsFetch?: typeof fetch;
+  /** Read the T3 Code threads and merge them with the Claude Code hook sessions (docs/t3-integration.md). */
+  t3?: T3SourceOptions;
+  /** Thread reader used by the T3 source instead of the database (tests). */
+  t3Read?: () => Promise<T3Thread[]>;
   logger?: Logger;
 }
 
@@ -177,6 +182,21 @@ export async function startServer(opts: StartServerOptions): Promise<RunningServ
 
   let boundPort = requestedPort;
 
+  /** T3 thread id -> last time a Claude Code hook event arrived for it. */
+  const hookSeen = new Map<string, number>();
+  const HOOK_ACTIVE_MS = 10 * 60_000;
+  let t3: T3Source | undefined;
+
+  /** Claude Code events of a session that is a T3 thread drive that thread's character. */
+  const routeEvent = (ev: NormalizedEvent): NormalizedEvent | null => {
+    if (ev.provider !== 'claude-code' || !t3) return ev;
+    const thread = t3.threadForSession(ev.sessionId);
+    if (!thread) return ev;
+    if (ev.kind === 'session.end' && !ev.agentId) return null;
+    hookSeen.set(thread, Date.now());
+    return { ...ev, provider: 't3', sessionId: thread };
+  };
+
   /* ------------------------------- API routes ------------------------------ */
 
   async function handleIngest(req: IncomingMessage, res: ServerResponse, providerId: string): Promise<void> {
@@ -231,7 +251,9 @@ export async function startServer(opts: StartServerOptions): Promise<RunningServ
     if (!Array.isArray(events)) events = [];
     let accepted = 0;
     const kinds: string[] = [];
-    for (const ev of events.slice(0, MAX_EVENTS_PER_REQUEST)) {
+    for (const raw of events.slice(0, MAX_EVENTS_PER_REQUEST)) {
+      const ev = routeEvent(raw);
+      if (!ev) continue;
       try {
         engine.ingest(ev);
         accepted += 1;
@@ -389,12 +411,31 @@ export async function startServer(opts: StartServerOptions): Promise<RunningServ
     }
   }
 
+  if (opts.t3) {
+    const adapter = resolveAdapter('t3');
+    if (adapter) {
+      t3 = startT3Source(
+        opts.t3,
+        (envelope) => {
+          for (const ev of adapter.normalize(envelope, Date.now())) engine.ingest(ev);
+        },
+        logger,
+        {
+          active: (thread) => Date.now() - (hookSeen.get(thread) ?? 0) < HOOK_ACTIVE_MS,
+          aliased: (sessionId) => engine.remove(`claude-code:${sessionId}`),
+        },
+        opts.t3Read,
+      );
+    }
+  }
+
   let closing: Promise<void> | null = null;
   const close = (): Promise<void> => {
     if (closing) return closing;
     closing = new Promise<void>((resolve) => {
       clearInterval(ticker);
       jenkins?.stop();
+      t3?.stop();
       hub.close();
       server.close(() => resolve());
       server.closeAllConnections();
